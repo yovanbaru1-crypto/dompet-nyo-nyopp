@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dompet Nyo Nyop</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#fff;margin:0;padding:20px}
+.card{background:#1e1e1e;padding:20px;border-radius:16px;margin-bottom:15px}
+h1{margin:0;font-size:22px}
+#saldo{font-size:32px;font-weight:bold;color:#4ade80;margin:10px 0}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;font-size:16px;box-sizing:border-box}
+button{background:#4ade80;font-weight:bold;cursor:pointer}
+.item{display:flex;justify-content:space-between;background:#2a2a2a;padding:12px;border-radius:10px;margin:8px 0}
+.masuk{color:#4ade80}.keluar{color:#f87171}
+.hapus{background:#f87171;width:auto;padding:5px 10px;margin-left:10px}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>💰 Dompet Nyo Nyop</h1>
+<div>Saldo Ane:</div>
+<div id="saldo">Rp0</div>
+<div>Pemasukan: <span class="masuk" id="totalMasuk">Rp0</span> | Pengeluaran: <span class="keluar" id="totalKeluar">Rp0</span></div>
+</div>
+
+<div class="card">
+<input id="nama" placeholder="Nama transaksi, misal: Gaji / Makan">
+<input id="jumlah" type="number" placeholder="Jumlah, misal: 50000">
+<select id="jenis">
+<option value="masuk">Pemasukan (+)</option>
+<option value="keluar">Pengeluaran (-)</option>
+</select>
+<button onclick="tambah()">+ Tambah Transaksi</button>
+</div>
+
+<div class="card">
+<h3>Riwayat</h3>
+<div id="list"></div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('dompet') || '[]');
+const rp = n => 'Rp' + n.toLocaleString('id-ID');
+
+function render(){
+  let masuk=0, keluar=0;
+  document.getElementById('list').innerHTML = data.map((d,i)=>{
+    d.jenis=='masuk' ? masuk+=d.jumlah : keluar+=d.jumlah;
+    return `<div class="item"><span>${d.nama}</span><span class="${d.jenis}">${d.jenis=='masuk'?'+':'-'}${rp(d.jumlah)}<button class="hapus" onclick="hapus(${i})">x</button></span></div>`;
+  }).join('') || 'Belum ada transaksi';
+  
+  document.getElementById('saldo').innerText = rp(masuk-keluar);
+  document.getElementById('totalMasuk').innerText = rp(masuk);
+  document.getElementById('totalKeluar').innerText = rp(keluar);
+  localStorage.setItem('dompet', JSON.stringify(data));
+}
+
+function tambah(){
+  let nama = document.getElementById('nama').value;
+  let jumlah = parseInt(document.getElementById('jumlah').value);
+  let jenis = document.getElementById('jenis').value;
+  if(!nama || !jumlah) return alert('Isi nama & jumlah dulu!');
+  data.unshift({nama, jumlah, jenis});
+  document.getElementById('nama').value='';
+  document.getElementById('jumlah').value='';
+  render();
+}
+
+function hapus(i){ data.splice(i,1); render(); }
+render();
+</script>
+</body>
+</html>
